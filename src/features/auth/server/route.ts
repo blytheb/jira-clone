@@ -40,6 +40,11 @@ const app = new Hono()
 			maxAge: 60 * 60 * 24 * 30,
 		});
 		return c.json({ success: true });
+	})
+	.post("/logout", (c) => {
+		deleteCookie(c, AUTH_COOKIE);
+
+		return c.json({ success: true });
 	});
 
 export default app;
