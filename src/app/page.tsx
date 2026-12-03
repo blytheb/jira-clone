@@ -1,11 +1,26 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useCurrent } from "@/features/auth/api/use-current";
+import { useLogout } from "@/features/auth/api/use-logout";
 
 export default function Home() {
+	const router = useRouter();
+	const { data, isLoading } = useCurrent();
+	const { mutate } = useLogout();
+
+	useEffect(() => {
+		if (!data && !isLoading) {
+			router.push("/sign-in");
+		}
+	}, [data]);
 	return (
 		<div className="flex gap-4">
-			<Input />
+			Only visable to authorized users
+			<Button onClick={() => mutate()}>Log out</Button>
+			{/* <Input />
 			<Select />
 
 			<Button>Primary</Button>
@@ -15,7 +30,7 @@ export default function Home() {
 			<Button variant="muted">Muted</Button>
 
 			<Button variant="outline">Outline</Button>
-			<Button variant="tertiary">Tertiary</Button>
+			<Button variant="tertiary">Tertiary</Button> */}
 		</div>
 	);
 }
