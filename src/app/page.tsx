@@ -16,7 +16,7 @@ export default function Home() {
 		if (!data && !isLoading) {
 			router.push("/sign-in");
 		}
-	}, [data]);
+	}, [data, isLoading, router]);
 	return (
 		<div className="flex gap-4">
 			Only visable to authorized users
