@@ -5,7 +5,7 @@ import { client } from "@/lib/rpc";
 export const useCurrent = () => {
 	const query = useQuery({
 		queryKey: ["current"],
-		quryfn: async () => {
+		queryfn: async () => {
 			const response = await client.api.auth.current.$get();
 
 			if (!response.ok) {
