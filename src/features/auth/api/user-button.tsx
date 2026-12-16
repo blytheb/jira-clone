@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader } from "lucide-react";
+import { Loader, LogOut } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
 	DropdownMenu,
@@ -15,6 +15,7 @@ import { useCurrent } from "@/features/auth/api/use-current";
 
 export const UserButton = () => {
 	const { data: user, isLoading } = useCurrent();
+	const { mutate: logout } = useLogout();
 
 	if (isLoading) {
 		return (
@@ -34,10 +35,40 @@ export const UserButton = () => {
 		: (email.charAt(0).toUpperCase() ?? "U");
 
 	return (
-		<Avatar className="size-10 hover:opacity-75 transition border-neutral-300">
-			<AvatarFallback className="bg-neutral-200 font-medium text-neutral-500 flex items-center justify-center">
-				{avatarFallback}
-			</AvatarFallback>
-		</Avatar>
+		<DropdownMenu modal={false}>
+			<DropdownMenuTrigger className="outline-none relative">
+				<Avatar className="size-10 hover:opacity-75 transition border-neutral-300">
+					<AvatarFallback className="bg-neutral-200 font-medium text-neutral-500 flex items-center justify-center">
+						{avatarFallback}
+					</AvatarFallback>
+				</Avatar>
+			</DropdownMenuTrigger>
+			<DropdownMenuContent
+				align="end"
+				side="bottom"
+				className="w-60"
+				sideOffset={10}>
+				<div className="flex flex-col items-center justify-center gap-2 px-2.5 py-4">
+					<Avatar className="size-10 border border-neutral-300">
+						<AvatarFallback className="bg-neutral-200 text-xl font-medium text-neutral-500 flex items-center justify-center">
+							{avatarFallback}
+						</AvatarFallback>
+					</Avatar>
+					<div className="flex flex-col items-center justify-center">
+						<p className="text-sm font-medium text-neutral-900">
+							{name || "User"}
+						</p>
+						<p className="text-xs text-neutral-500">{email || "No email"}</p>
+					</div>
+				</div>
+				<DottedSeparator className="mb-1" />
+				<DropdownMenuItem
+					className="h-10 flex items-center justify-center text-amber-700 font-medium cursor-pointer"
+					onClick={() => logout()}>
+					<LogOut className="size-4 mr-2" />
+					Log Out
+				</DropdownMenuItem>
+			</DropdownMenuContent>
+		</DropdownMenu>
 	);
 };
