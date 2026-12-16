@@ -1,26 +1,12 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-
-import { useCurrent } from "@/features/auth/api/use-current";
-import { useLogout } from "@/features/auth/api/use-logout";
+import { getCurrent } from "@/features/auth/actions";
 import { UserButton } from "@/features/auth/api/user-button";
 
-export default function Home() {
-	const router = useRouter();
-	const { data, isLoading } = useCurrent();
-	// const { mutate } = useLogout();
+export default async function Home() {
+	const user = await getCurrent();
 
-	useEffect(() => {
-		console.log("Current user:", data);
-		console.log("Loading:", isLoading);
-
-		if (!data && !isLoading) {
-			console.log("No authenticated user. Redirecting...");
-			router.push("/sign-in");
-		}
-	}, [data, isLoading, router]);
+	if (!user) redirect("/sign-in");
 	return (
 		<div className="flex gap-4">
 			<UserButton />
