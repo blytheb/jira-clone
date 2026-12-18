@@ -2,37 +2,32 @@ import { Hono } from "hono";
 import { ID } from "node-appwrite";
 import { zValidator } from "@hono/zod-validator";
 
-import { DATABASE_ID, WORKSPACES_ID } from "@/config";
+import { DATABASE_ID, WORKSPACES_ID, IMAGES_BUCKET_ID } from "@/config";
 import { sessionMiddleware } from "@/lib/session-middleware";
 
 import { createWorkspaceSchema } from "../schemas";
 
 const app = new Hono().post(
 	"/",
-	zValidator("json", createWorkspaceSchema),
+	zValidator("form", createWorkspaceSchema),
 	sessionMiddleware,
 	async (c) => {
 		const databases = c.get("databases");
 		const storage = c.get("storage");
 		const user = c.get("user");
 
-		const { name, image } = c.req.valid("json");
+		const { name, image } = c.req.valid("form");
 
-		let uploadedImageUrl = string | undefined;
+		let uploadedImageUrl: string | undefined = undefined;
 
-		if (imaage instanceof File) {
+		if (image instanceof File) {
 			const file = await storage.createFile(
 				IMAGES_BUCKET_ID,
 				ID.unique(),
 				image,
 			);
 
-			const arrayBuffer = await sotrage.getFilePreview(
-				IMAGES_BUCKET_ID,
-				file.$id,
-			);
-
-			uploadedImageUrl = `data:image/png:base64,${Buffer.from(arrayBuffer).toString("base64")}`;
+			uploadedImageUrl = `${process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT}/storage/buckets/${IMAGES_BUCKET_ID}/files/${file.$id}/view?project=${process.env.NEXT_PUBLIC_APPWRITE_PROJECT}`;
 		}
 
 		const workspace = await databases.createDocument(
