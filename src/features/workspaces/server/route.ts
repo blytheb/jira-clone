@@ -13,9 +13,27 @@ const app = new Hono().post(
 	sessionMiddleware,
 	async (c) => {
 		const databases = c.get("databases");
+		const storage = c.get("storage");
 		const user = c.get("user");
 
-		const { name } = c.req.valid("json");
+		const { name, image } = c.req.valid("json");
+
+		let uploadedImageUrl = string | undefined;
+
+		if (imaage instanceof File) {
+			const file = await storage.createFile(
+				IMAGES_BUCKET_ID,
+				ID.unique(),
+				image,
+			);
+
+			const arrayBuffer = await sotrage.getFilePreview(
+				IMAGES_BUCKET_ID,
+				file.$id,
+			);
+
+			uploadedImageUrl = `data:image/png:base64,${Buffer.from(arrayBuffer).toString("base64")}`;
+		}
 
 		const workspace = await databases.createDocument(
 			DATABASE_ID,
@@ -24,6 +42,7 @@ const app = new Hono().post(
 			{
 				name,
 				userid: user.$id,
+				imageUrl: uploadedImageUrl,
 			},
 		);
 
